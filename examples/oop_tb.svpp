@@ -1,0 +1,41 @@
+// OOP testbench: a base Driver class and a child class that overrides
+// the virtual `drive` method (3.0).
+//
+// Build : svpp emit-sv examples/oop_tb.svpp
+
+class Driver;
+    local int    id;
+    protected int sent;
+
+    function new();
+        id   = 0;
+        sent = 0;
+    endfunction
+
+    virtual function void drive(int v);
+        $display("Driver[%0d]: drive(%0d)", id, v);
+        sent = sent + 1;
+    endfunction
+
+    function int count();
+        return sent;
+    endfunction
+endclass
+
+class LoopbackDriver extends Driver;
+    rand bit [7:0] mask;
+
+    constraint c_mask {
+        mask inside { 8'h00, 8'h0F, 8'hF0, 8'hFF };
+    }
+
+    function new();
+        super.new();
+        mask = 8'hFF;
+    endfunction
+
+    virtual function void drive(int v);
+        $display("LoopbackDriver: drive(%0d) masked=%0h", v, (v & mask));
+        super.drive(v);
+    endfunction
+endclass

@@ -1,0 +1,39 @@
+// Class-based testbench transaction (3.0).
+class Transaction;
+    rand int       addr;
+    rand int       data;
+    rand bit [1:0] kind;
+
+    constraint c_addr {
+        addr inside { [0:255] };
+    }
+    constraint c_data {
+        data inside { [0:65535] };
+    }
+    constraint c_kind {
+        kind inside { 0, 1, 2 };
+    }
+
+    function new();
+        addr = 0;
+        data = 0;
+        kind = 2'd0;
+    endfunction
+
+    function void show();
+        $display("Transaction(addr=%h, data=%h, kind=%d)", addr, data, kind);
+    endfunction
+endclass
+
+class WriteTransaction extends Transaction;
+    rand bit [3:0] strobe;
+
+    function new();
+        super.new();
+        strobe = 4'hF;
+    endfunction
+
+    function void show();
+        $display("WriteTransaction(addr=%h, data=%h, kind=%d, strobe=%b)", addr, data, kind, strobe);
+    endfunction
+endclass

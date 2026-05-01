@@ -1,0 +1,10 @@
+module top();
+    initial begin
+        var x = 0;
+        for (var i = 0; i < 3; i = i + 1) {
+            x = x + i;
+        }
+        $display("x=%d", x);
+        $finish;
+    end
+endmodule

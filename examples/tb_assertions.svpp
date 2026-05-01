@@ -1,0 +1,43 @@
+// Exercises svpp 2.0 immediate `assert(cond) else $...(...);` statements
+// and the `$random` builtin.  Designed for the legacy (non-clocked)
+// simulator: just an `initial` block in `module top()`.
+//
+// Run: svpp sim examples/tb_assertions.svpp
+//
+// Some asserts pass quietly; one is intentionally wrong so the
+// simulator prints a diagnostic via $error.
+module top();
+    initial begin
+        var pass = 0;
+
+        // --- arithmetic checks (all pass) ---
+        let sum = 2 + 3;
+        assert (sum == 5) else $error("sum != 5");
+        pass = pass + 1;
+
+        let prod = 4 * 6;
+        assert (prod == 24) else $error("prod != 24");
+        pass = pass + 1;
+
+        // --- bitwise check (passes) ---
+        assert ((8'hF0 & 8'h0F) == 8'h00) else $error("AND wrong");
+        pass = pass + 1;
+
+        // --- intentionally failing assert: $error fires ---
+        assert (1 == 2) else $error("expected: 1 != 2 (this fires)");
+
+        // --- warnings and info also recognised ---
+        assert (sum > 100) else $warning("sum below threshold");
+        assert (prod == 24) else $info("prod is 24");
+        pass = pass + 1;
+
+        // --- $random for stimulus generation ---
+        for (var i = 0; i < 4; i = i + 1) {
+            let r = $random;
+            $display("random[%d] = %d", i, r);
+        }
+
+        $display("passes=%d (one assert was expected to fail)", pass);
+        $finish;
+    end
+endmodule

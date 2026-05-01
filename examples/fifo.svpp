@@ -1,0 +1,39 @@
+// Generic synchronous FIFO.
+generic <int W = 8, int DEPTH = 16>
+module fifo (
+    input  logic         clk,
+    input  logic         rst,
+    input  logic         wr,
+    input  logic [W-1:0] din,
+    input  logic         rd,
+    output logic [W-1:0] dout,
+    output logic         empty,
+    output logic         full
+);
+    logic [W-1:0] mem [0:DEPTH-1];
+    logic [$clog2(DEPTH):0] head;
+    logic [$clog2(DEPTH):0] tail;
+    logic [$clog2(DEPTH):0] count;
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            head  <= '0;
+            tail  <= '0;
+            count <= '0;
+        end else begin
+            if (wr && !full) begin
+                mem[head[$clog2(DEPTH)-1:0]] <= din;
+                head <= head + 1;
+                count <= count + 1;
+            end
+            if (rd && !empty) begin
+                tail <= tail + 1;
+                count <= count - 1;
+            end
+        end
+    end
+
+    assign dout  = mem[tail[$clog2(DEPTH)-1:0]];
+    assign empty = (count == 0);
+    assign full  = (count == DEPTH);
+endmodule

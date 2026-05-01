@@ -1,0 +1,31 @@
+// Standalone covergroup + a module that owns and samples it (3.0).
+//
+// Build : svpp emit-sv examples/coverage.svpp
+
+covergroup AluCov;
+    op_cp: coverpoint op {
+        bins zero = {0};
+        bins lo   = {[1:9]};
+        bins hi   = {[10:99]};
+    }
+    res_cp: coverpoint result {
+        bins lo   = {[0:9]};
+        bins hi   = {[10:99]};
+    }
+endgroup
+
+module alu_cov_top (
+    input  logic       clk,
+    input  logic       rst,
+    input  logic [7:0] op,
+    input  logic [7:0] result
+);
+    logic [15:0] samples;
+
+    always_ff @(posedge clk) begin
+        if (rst)
+            samples <= 16'd0;
+        else
+            samples <= samples + 16'd1;
+    end
+endmodule

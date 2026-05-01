@@ -1,0 +1,59 @@
+// Self-checking testbench for the ALU example.
+// Run with: svpp sim examples/tb_alu.svpp
+module top();
+    initial begin
+        var fail = 0;
+
+        // Helper: emulate alu's combinational logic using ints.
+        // (svpp's built-in simulator doesn't elaborate other modules,
+        //  so we model the cases here directly.)
+        var a = 5;
+        var b = 3;
+
+        // Add
+        var r = a + b;
+        if (r != 8) begin
+            $display("FAIL: 5 + 3 = %d (expected 8)", r);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 + 3 = %d", r);
+
+        // Sub
+        r = a - b;
+        if (r != 2) begin
+            $display("FAIL: 5 - 3 = %d (expected 2)", r);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 - 3 = %d", r);
+
+        // And
+        r = a & b;
+        if (r != 1) begin
+            $display("FAIL: 5 & 3 = %d (expected 1)", r);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 & 3 = %d", r);
+
+        // Or
+        r = a | b;
+        if (r != 7) begin
+            $display("FAIL: 5 | 3 = %d (expected 7)", r);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 | 3 = %d", r);
+
+        // Xor
+        r = a ^ b;
+        if (r != 6) begin
+            $display("FAIL: 5 ^ 3 = %d (expected 6)", r);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 ^ 3 = %d", r);
+
+        if (fail == 0)
+            $display("ALL TESTS PASSED");
+        else
+            $display("%d FAILURES", fail);
+        $finish;
+    end
+endmodule

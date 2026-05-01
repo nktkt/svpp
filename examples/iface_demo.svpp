@@ -1,0 +1,25 @@
+// SystemVerilog interface with master/slave modports.
+interface bus_if (input logic clk);
+    logic        valid;
+    logic        ready;
+    logic [31:0] data;
+
+    modport master (output valid, output data, input  ready, input clk);
+    modport slave  (input  valid, input  data, output ready, input clk);
+endinterface
+
+module producer (bus_if.master bus);
+    always_ff @(posedge bus.clk) begin
+        if (bus.ready)
+            bus.data <= bus.data + 32'd1;
+    end
+    assign bus.valid = 1'b1;
+endmodule
+
+module consumer (bus_if.slave bus);
+    logic [31:0] last;
+    always_ff @(posedge bus.clk) begin
+        if (bus.valid) last <= bus.data;
+    end
+    assign bus.ready = 1'b1;
+endmodule

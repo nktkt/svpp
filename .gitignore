@@ -1,0 +1,10 @@
+.zig-cache/
+zig-out/
+zig-cache/
+build/
+*.sv
+*.vcd
+!docs/**/*.sv
+!examples/**/*.sv
+.DS_Store
+

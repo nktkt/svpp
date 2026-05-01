@@ -1,0 +1,56 @@
+// Demonstrate optional<T>, some(x), none, and the ?: coalescing operator.
+module top();
+    initial begin
+        var fail = 0;
+
+        // A present optional, unwrapped via ?: with a default.
+        let a: optional<int> = some(42);
+        let av: int = a ?: 0;
+        if (av != 42) begin
+            $display("FAIL: some(42) ?: 0 = %d (expected 42)", av);
+            fail = fail + 1;
+        end else
+            $display("PASS: some(42) ?: 0 = %d", av);
+
+        // An absent optional, falling back to the default.
+        let b: optional<int> = none;
+        let bv: int = b ?: 7;
+        if (bv != 7) begin
+            $display("FAIL: none ?: 7 = %d (expected 7)", bv);
+            fail = fail + 1;
+        end else
+            $display("PASS: none ?: 7 = %d", bv);
+
+        // Match on an optional to extract the payload.
+        let c: optional<int> = some(99);
+        var got = 0;
+        match c {
+            Some(_) => { got = 99; }
+            None    => { got = -1; }
+        }
+        if (got != 99) begin
+            $display("FAIL: match some(99) -> %d (expected 99)", got);
+            fail = fail + 1;
+        end else
+            $display("PASS: match some(99) -> %d", got);
+
+        // Match on none.
+        let d: optional<int> = none;
+        var got2 = 0;
+        match d {
+            Some(_) => { got2 = -1; }
+            None    => { got2 = 123; }
+        }
+        if (got2 != 123) begin
+            $display("FAIL: match none -> %d (expected 123)", got2);
+            fail = fail + 1;
+        end else
+            $display("PASS: match none -> %d", got2);
+
+        if (fail == 0)
+            $display("ALL TESTS PASSED");
+        else
+            $display("%d FAILURES", fail);
+        $finish;
+    end
+endmodule

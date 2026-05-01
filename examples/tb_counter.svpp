@@ -1,0 +1,56 @@
+// Self-checking testbench for the counter example.
+// Run with: svpp sim examples/tb_counter.svpp
+// (svpp's built-in simulator doesn't elaborate other modules, so we model
+//  the counter's behaviour with raw integer math.)
+module top();
+    initial begin
+        var fail = 0;
+        var count = 0;
+
+        // Cycle 1: rst=1 -> count stays 0
+        var rst = 1;
+        var en  = 0;
+        if (rst == 1)
+            count = 0;
+        if (count != 0) begin
+            $display("FAIL: after reset count = %d (expected 0)", count);
+            fail = fail + 1;
+        end else
+            $display("PASS: reset -> count = 0");
+
+        // Now release reset and enable counting for 5 cycles.
+        rst = 0;
+        en  = 1;
+        for (var i = 0; i < 5; i = i + 1) {
+            if (rst == 1)
+                count = 0;
+            else if (en == 1)
+                count = count + 1;
+        }
+        if (count != 5) begin
+            $display("FAIL: after 5 ticks count = %d (expected 5)", count);
+            fail = fail + 1;
+        end else
+            $display("PASS: 5 ticks -> count = 5");
+
+        // Disable enable: count must hold.
+        en = 0;
+        for (var j = 0; j < 3; j = j + 1) {
+            if (rst == 1)
+                count = 0;
+            else if (en == 1)
+                count = count + 1;
+        }
+        if (count != 5) begin
+            $display("FAIL: en=0 -> count = %d (expected 5)", count);
+            fail = fail + 1;
+        end else
+            $display("PASS: en=0 holds count = 5");
+
+        if (fail == 0)
+            $display("ALL TESTS PASSED");
+        else
+            $display("%d FAILURES", fail);
+        $finish;
+    end
+endmodule

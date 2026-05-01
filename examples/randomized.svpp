@@ -1,0 +1,35 @@
+// Randomised stimulus + functional coverage (3.0).
+//
+// Generates 8 random transactions with `$urandom_range`, sampling each
+// (addr, kind) pair into a covergroup with two coverpoints.
+//
+// Run: svpp sim examples/randomized.svpp
+
+covergroup TxCov;
+    addr_cp: coverpoint addr {
+        bins lo   = {[0:9]};
+        bins mid  = {[10:99]};
+        bins hi   = {[100:255]};
+    }
+    kind_cp: coverpoint kind {
+        bins zero = {0};
+        bins one  = {1};
+        bins two  = {2};
+    }
+endgroup
+
+module top();
+    initial begin
+        var addr = 0;
+        var kind = 0;
+
+        for (var i = 0; i < 8; i = i + 1) {
+            addr = $urandom_range(0, 255);
+            kind = $urandom_range(0, 2);
+            $display("tx[%0d] addr=%0d kind=%0d", i, addr, kind);
+        }
+
+        $display("done generating 8 transactions");
+        $finish;
+    end
+endmodule

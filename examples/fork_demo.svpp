@@ -1,0 +1,27 @@
+// fork ... join with three concurrent branches (3.0).
+//
+// Each branch performs its own delay then prints a tag.  The parent
+// waits for all three to complete before issuing the final $display.
+//
+// Run: svpp sim examples/fork_demo.svpp
+
+module top();
+    initial begin
+        $display("before fork t=", $time);
+
+        fork
+            begin
+                #5  $display("branch A done t=", $time);
+            end
+            begin
+                #10 $display("branch B done t=", $time);
+            end
+            begin
+                #15 $display("branch C done t=", $time);
+            end
+        join
+
+        $display("after join t=", $time);
+        $finish;
+    end
+endmodule

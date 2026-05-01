@@ -1,0 +1,38 @@
+// 4-state Moore FSM: traffic light controller.
+// States cycle GREEN -> YELLOW -> RED -> RED_YELLOW -> GREEN ...
+module fsm (
+    input  logic       clk,
+    input  logic       rst,
+    input  logic       tick,
+    output logic [2:0] lights
+);
+    enum logic [1:0] { GREEN, YELLOW, RED, RED_YELLOW } state;
+    logic [1:0] next;
+
+    always_ff @(posedge clk) begin
+        if (rst)
+            state <= GREEN;
+        else if (tick)
+            state <= next;
+    end
+
+    always_comb begin
+        case (state)
+            GREEN:      next = YELLOW;
+            YELLOW:     next = RED;
+            RED:        next = RED_YELLOW;
+            RED_YELLOW: next = GREEN;
+        endcase
+    end
+
+    // Moore output: depends only on current state.
+    // bit2=red, bit1=yellow, bit0=green
+    always_comb begin
+        case (state)
+            GREEN:      lights = 3'b001;
+            YELLOW:     lights = 3'b010;
+            RED:        lights = 3'b100;
+            RED_YELLOW: lights = 3'b110;
+        endcase
+    end
+endmodule

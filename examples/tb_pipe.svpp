@@ -1,0 +1,54 @@
+// Multi-module testbench using the svpp 2.0 event-driven simulator.
+//
+// Run:
+//   svpp sim examples/tb_pipe.svpp \
+//       --top tb --clock clk --period 10 --cycles 20 \
+//       --vcd /tmp/tb_pipe.vcd
+//
+// `tb` instantiates a small clocked register (`reg8`).  The simulator
+// drives `clk` automatically (10 time-units period) for 20 cycles.
+// The `initial` block uses `#N` delays to release reset, change the
+// data input, and print the captured value with $display + $time.
+
+module reg8 (
+    input  logic       clk,
+    input  logic       rst,
+    input  logic [7:0] d,
+    output logic [7:0] q
+);
+    logic [7:0] r;
+    always_ff @(posedge clk) begin
+        if (rst)
+            r <= 8'd0;
+        else
+            r <= d;
+    end
+    assign q = r;
+endmodule
+
+module tb (
+);
+    logic       clk;
+    logic       rst;
+    logic [7:0] d;
+    logic [7:0] q;
+
+    reg8 dut (
+        .clk(clk),
+        .rst(rst),
+        .d  (d),
+        .q  (q)
+    );
+
+    initial begin
+        rst = 1'b1;
+        d   = 8'h00;
+        #15 rst = 1'b0;
+        #10 d   = 8'hA5;
+        #10 $display("after first store    t=", $time, " d=", d, " q=", q);
+        #10 d   = 8'h5A;
+        #10 $display("after second store   t=", $time, " d=", d, " q=", q);
+        #20 $display("final                t=", $time, " q=", q);
+        $finish;
+    end
+endmodule

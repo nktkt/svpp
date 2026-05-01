@@ -1,0 +1,48 @@
+// Demonstrates svpp 2.0 packages and imports.
+//
+// A package groups together a `variant` (algebraic data type) and a
+// helper `fn`.  A consumer module imports the package and uses the
+// variant in its always_comb body.
+//
+// Build : svpp emit-sv examples/pkg_demo.svpp
+// Check : svpp check   examples/pkg_demo.svpp
+package OpsPkg;
+
+    typedef variant Op {
+        Nop,
+        Add,
+        Sub,
+        Halt,
+    }
+
+    // Compute a numeric "cost" for each opcode.  Lowered to a plain
+    // SystemVerilog function in the emitted package.
+    fn op_cost(op: Op) => int {
+        var c = 0;
+        match op {
+            Op::Nop  => c = 0,
+            Op::Add  => c = 1,
+            Op::Sub  => c = 1,
+            Op::Halt => c = 99,
+        }
+        return c;
+    }
+
+endpackage
+
+import OpsPkg;
+
+module op_decoder (
+    input  Op            op,
+    output logic [7:0]   cost,
+    output logic         is_halt
+);
+    always_comb begin
+        match op {
+            Op::Nop  => { cost = 8'd0;  is_halt = 1'b0; }
+            Op::Add  => { cost = 8'd1;  is_halt = 1'b0; }
+            Op::Sub  => { cost = 8'd1;  is_halt = 1'b0; }
+            Op::Halt => { cost = 8'd99; is_halt = 1'b1; }
+        }
+    end
+endmodule

@@ -1,0 +1,44 @@
+// Demonstrates the 2.0 event-driven simulator with a clocked counter.
+//
+// Run: svpp sim examples/tb_clocked.svpp --top tb --clock clk \
+//          --period 10 --cycles 12 --vcd build/tb_clocked.vcd
+//
+// The simulator drives `clk` with a 10ns period, runs 12 cycles, and emits a
+// VCD waveform showing the counter incrementing on every posedge.
+
+module counter (
+    input  logic       clk,
+    input  logic       rst,
+    output logic [3:0] q
+);
+    logic [3:0] count;
+    always_ff @(posedge clk) begin
+        if (rst)
+            count <= 4'd0;
+        else
+            count <= count + 4'd1;
+    end
+    assign q = count;
+endmodule
+
+module tb (
+);
+    logic       clk;
+    logic       rst;
+    logic [3:0] q;
+
+    counter dut (
+        .clk(clk),
+        .rst(rst),
+        .q(q)
+    );
+
+    initial begin
+        rst = 1'b1;
+        clk = 1'b0;
+        #15 rst = 1'b0;
+        #100;
+        $display("final count = %d at t=%d", q, $time);
+        $finish;
+    end
+endmodule

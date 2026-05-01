@@ -1,0 +1,6 @@
+module top();
+    initial begin
+        $display("hello, svpp 1.0.0");
+        $finish;
+    end
+endmodule

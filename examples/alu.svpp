@@ -1,0 +1,30 @@
+// Algebraic-data-type ALU using svpp variants and pattern matching.
+variant Op {
+    Nop,
+    Add,
+    Sub,
+    And,
+    Or,
+    Xor,
+    Halt,
+}
+
+module alu(
+    input  logic [7:0] a,
+    input  logic [7:0] b,
+    input  Op          op,
+    output logic [7:0] r,
+    output logic       halt
+);
+    always_comb begin
+        match op {
+            Op::Nop  => { r = 8'd0;       halt = 1'b0; }
+            Op::Add  => { r = a + b;      halt = 1'b0; }
+            Op::Sub  => { r = a - b;      halt = 1'b0; }
+            Op::And  => { r = a & b;      halt = 1'b0; }
+            Op::Or   => { r = a | b;      halt = 1'b0; }
+            Op::Xor  => { r = a ^ b;      halt = 1'b0; }
+            Op::Halt => { r = 8'hFF;      halt = 1'b1; }
+        }
+    end
+endmodule

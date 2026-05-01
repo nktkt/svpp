@@ -1,0 +1,16 @@
+.{
+    .name = .svpp,
+    .version = "3.0.0",
+    .fingerprint = 0x7788cc46b483c8e8,
+    .minimum_zig_version = "0.15.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "tests",
+        "examples",
+        "docs",
+        "README.md",
+    },
+}

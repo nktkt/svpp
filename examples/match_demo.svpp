@@ -1,0 +1,14 @@
+// Demonstrate svpp match-on-int and a simple loop.
+module top();
+    initial begin
+        for (var i = 0; i < 5; i = i + 1) {
+            match i {
+                0 => $display("zero"),
+                1 => $display("one"),
+                2 => $display("two"),
+                _ => $display("many: %d", i),
+            }
+        }
+        $finish;
+    end
+endmodule
